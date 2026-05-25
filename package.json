@@ -1,0 +1,19 @@
+{
+  "name": "local-lead-finder-llf",
+  "version": "1.0.0",
+  "description": "Local Lead Finder (LLF) - Tool to find companies using Google Maps and scrape websites for contact info.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.6.8",
+    "cheerio": "^1.0.0-rc.12",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Lead Finder - LLF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i data-lucide="map-pin"></i>
+        </div>
+        <div class="logo-text">
+          <h1>Local Lead Finder<span> - LLF</span></h1>
+          <p>Localizador de Empresas e Contatos</p>
+        </div>
+      </div>
+      <div class="header-status">
+        <span class="status-dot green"></span>
+        <span>Pronto para buscar</span>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <section class="config-sidebar card">
+        <h2><i data-lucide="settings"></i> Configurações</h2>
+        
+        <form id="search-form">
+          <div class="input-group">
+            <label for="api-key">Chave de API do Google Maps</label>
+            <div class="input-wrapper">
+              <i data-lucide="key"></i>
+              <input type="password" id="api-key" placeholder="Insira sua API Key AIzaSy..." required>
+              <button type="button" id="toggle-key-visibility" class="icon-btn">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+            <span class="input-help">Sua chave é armazenada localmente de forma segura no seu navegador.</span>
+          </div>
+
+          <div class="input-group">
+            <label for="search-query">O que deseja buscar?</label>
+            <div class="input-wrapper">
+              <i data-lucide="search"></i>
+              <input type="text" id="search-query" value="empresas de tecnologia" placeholder="Ex: empresas de tecnologia, software house" required>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="search-location">Onde buscar?</label>
+            <div class="input-wrapper">
+              <i data-lucide="navigation"></i>
+              <input type="text" id="search-location" value="São Luís, Maranhão" placeholder="Ex: São Luís, Maranhão" required>
+            </div>
+          </div>
+
+          <button type="submit" id="start-btn" class="btn btn-primary">
+            <i data-lucide="play-circle"></i> Iniciar Busca
+          </button>
+        </form>
+      </section>
+
+      <section class="results-container">
+        <div class="dashboard-grid">
+          <div class="dash-card card">
+            <div class="dash-icon"><i data-lucide="building"></i></div>
+            <div class="dash-info">
+              <h3 id="stat-total">0</h3>
+              <p>Empresas Encontradas</p>
+            </div>
+          </div>
+          <div class="dash-card card">
+            <div class="dash-icon success"><i data-lucide="mail"></i></div>
+            <div class="dash-info">
+              <h3 id="stat-emails">0</h3>
+              <p>Com E-mails</p>
+            </div>
+          </div>
+          <div class="dash-card card">
+            <div class="dash-icon info"><i data-lucide="globe"></i></div>
+            <div class="dash-info">
+              <h3 id="stat-websites">0</h3>
+              <p>Com Website</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="progress-card" class="card progress-card hidden">
+          <div class="progress-header">
+            <span id="progress-status-text">Buscando empresas no Google Maps...</span>
+            <span id="progress-percentage">0%</span>
+          </div>
+          <div class="progress-bar-container">
+            <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-details" id="progress-details-text">
+            Preparando a busca...
+          </div>
+        </div>
+
+        <div class="results-card card">
+          <div class="table-controls">
+            <div class="filters">
+              <button class="filter-btn active" data-filter="all">Todos</button>
+              <button class="filter-btn" data-filter="emails">Com E-mail</button>
+              <button class="filter-btn" data-filter="websites">Com Site</button>
+            </div>
+            
+            <div class="actions">
+              <button id="export-csv" class="btn btn-secondary btn-sm" disabled>
+                <i data-lucide="download"></i> Exportar CSV
+              </button>
+              <button id="export-json" class="btn btn-secondary btn-sm" disabled>
+                <i data-lucide="file-code"></i> Exportar JSON
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table id="results-table">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Telefone</th>
+                  <th>Website</th>
+                  <th>E-mails Encontrados</th>
+                  <th>Avaliação</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="results-body">
+                <tr class="empty-row">
+                  <td colspan="6">
+                    <div class="empty-state">
+                      <i data-lucide="database"></i>
+                      <p>Nenhum dado carregado. Preencha as configurações e clique em "Iniciar Busca".</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Local Lead Finder - LLF</p>
+    </footer>
+  </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
