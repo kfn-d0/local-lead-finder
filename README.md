@@ -1,5 +1,7 @@
 # Local Lead Finder - LLF
 
+<img width="1869" height="880" alt="image" src="https://github.com/user-attachments/assets/2c10f468-a0fa-41aa-a5da-3f5e03753227" />
+
 Esta ferramenta foi criada para auxiliar no processo de busca por vagas de emprego. Ela simplifica o mapeamento de empresas locais através da API do Google Places e realiza a extração automatizada de e-mails de contato a partir dos websites das empresas para facilitar o envio de currículos.
 
 ## Requisitos
