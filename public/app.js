@@ -5,10 +5,13 @@ let state = {
   places: [],
   currentFilter: 'all',
   isProcessing: false,
-  processedCount: 0
+  processedCount: 0,
+  sortKey: '',
+  sortOrder: 'asc'
 };
 
 const DEFAULT_API_KEY = '';
+let backendHasKey = false;
 
 const searchForm = document.getElementById('search-form');
 const apiKeyInput = document.getElementById('api-key');
@@ -37,6 +40,8 @@ document.addEventListener('DOMContentLoaded', () => {
   apiKeyInput.value = savedKey || DEFAULT_API_KEY;
   state.apiKey = apiKeyInput.value;
 
+  checkServerConfig();
+
   toggleKeyBtn.addEventListener('click', () => {
     const isPassword = apiKeyInput.type === 'password';
     apiKeyInput.type = isPassword ? 'text' : 'password';
@@ -57,7 +62,58 @@ document.addEventListener('DOMContentLoaded', () => {
 
   exportCsvBtn.addEventListener('click', exportToCSV);
   exportJsonBtn.addEventListener('click', exportToJSON);
+
+  const clearTerminalBtn = document.getElementById('clear-terminal');
+  if (clearTerminalBtn) {
+    clearTerminalBtn.addEventListener('click', () => {
+      const terminalBody = document.getElementById('terminal-body');
+      if (terminalBody) terminalBody.innerHTML = '';
+    });
+  }
+
+  document.querySelectorAll('.sortable-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const sortKey = header.getAttribute('data-sort');
+      if (state.sortKey === sortKey) {
+        state.sortOrder = state.sortOrder === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortKey = sortKey;
+        state.sortOrder = 'asc';
+      }
+
+      document.querySelectorAll('.sortable-header').forEach(h => {
+        h.classList.remove('asc', 'desc');
+        const icon = h.querySelector('i');
+        if (icon) icon.setAttribute('data-lucide', 'arrow-up-down');
+      });
+
+      header.classList.add(state.sortOrder);
+      const activeIcon = header.querySelector('i');
+      if (activeIcon) {
+        activeIcon.setAttribute('data-lucide', state.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down');
+      }
+
+      lucide.createIcons();
+      renderTable();
+    });
+  });
 });
+
+async function checkServerConfig() {
+  try {
+    const res = await fetch('/api/config');
+    const data = await res.json();
+    if (data.hasApiKey) {
+      backendHasKey = true;
+      const badge = document.getElementById('server-key-badge');
+      if (badge) badge.classList.remove('hidden');
+      apiKeyInput.removeAttribute('required');
+      apiKeyInput.placeholder = 'Configurada no servidor (opcional)';
+    }
+  } catch (err) {
+    console.error('Erro ao verificar API Key no servidor:', err);
+  }
+}
 
 function showToast(message, icon = 'info') {
   const toast = document.createElement('div');
@@ -74,6 +130,24 @@ function showToast(message, icon = 'info') {
   }, 3000);
 }
 
+function addLog(message, type = 'info') {
+  const terminalCard = document.getElementById('terminal-card');
+  const terminalBody = document.getElementById('terminal-body');
+  if (!terminalCard || !terminalBody) return;
+
+  terminalCard.classList.remove('hidden');
+
+  const now = new Date();
+  const timeStr = now.toTimeString().split(' ')[0];
+
+  const logLine = document.createElement('div');
+  logLine.className = `log-line ${type}`;
+  logLine.innerHTML = `<span class="log-time">[${timeStr}]</span>${message}`;
+
+  terminalBody.appendChild(logLine);
+  terminalBody.scrollTop = terminalBody.scrollHeight;
+}
+
 async function handleSearchSubmit(e) {
   e.preventDefault();
 
@@ -83,12 +157,14 @@ async function handleSearchSubmit(e) {
   state.query = queryInput.value.trim();
   state.location = locationInput.value.trim();
 
-  if (!state.apiKey) {
+  if (!state.apiKey && !backendHasKey) {
     showToast('Por favor, insira uma Chave de API válida.', 'alert-triangle');
     return;
   }
 
-  localStorage.setItem('maps_api_key', state.apiKey);
+  if (state.apiKey) {
+    localStorage.setItem('maps_api_key', state.apiKey);
+  }
 
   state.places = [];
   state.processedCount = 0;
@@ -101,6 +177,10 @@ async function handleSearchSubmit(e) {
 
   progressCard.classList.remove('hidden');
   updateProgress(0, 'Buscando empresas no Google Maps...');
+
+  const terminalBody = document.getElementById('terminal-body');
+  if (terminalBody) terminalBody.innerHTML = '';
+  addLog(`Iniciando busca por "${state.query}" em "${state.location}"...`, 'info');
 
   renderTable();
 
@@ -124,6 +204,7 @@ async function handleSearchSubmit(e) {
     const placesFound = (data.results || []).filter(p => p.website);
     
     if (placesFound.length === 0) {
+      addLog(`Busca concluída. Nenhuma empresa com website foi encontrada nos resultados.`, 'warn');
       showToast('Nenhuma empresa com website foi encontrada.', 'search-slash');
       progressCard.classList.add('hidden');
       resetSubmitButton();
@@ -135,9 +216,12 @@ async function handleSearchSubmit(e) {
     state.places = placesFound.map(p => ({
       ...p,
       emails: [],
-      status: 'searching'
+      socials: { instagram: null, facebook: null, linkedin: null, whatsapp: null },
+      status: 'searching',
+      scrapeError: null
     }));
 
+    addLog(`Busca concluída. Encontradas ${placesFound.length} empresas com website. Iniciando varredura paralela...`, 'success');
     updateStats();
     renderTable();
     showToast(`${placesFound.length} empresas com website encontradas. Extraindo e-mails...`, 'check-circle');
@@ -146,6 +230,7 @@ async function handleSearchSubmit(e) {
 
   } catch (error) {
     console.error(error);
+    addLog(`Erro durante a busca: ${error.message}`, 'error');
     showToast(error.message, 'x-circle');
     progressCard.classList.add('hidden');
     resetSubmitButton();
@@ -165,6 +250,7 @@ async function processPlacesInQueue() {
         state.isProcessing = false;
         resetSubmitButton();
         progressCard.classList.add('hidden');
+        addLog(`Varredura concluída. Processadas ${state.processedCount} empresas.`, 'success');
         showToast('Busca e extração concluídas!', 'award');
         exportCsvBtn.disabled = false;
         exportJsonBtn.disabled = false;
@@ -174,7 +260,6 @@ async function processPlacesInQueue() {
 
       while (queue.length > 0 && activeWorkers < CONCURRENCY_LIMIT) {
         const placeToProcess = queue.shift();
-        
         activeWorkers++;
 
         updateProgress(
@@ -201,6 +286,7 @@ async function processPlacesInQueue() {
 }
 
 async function processPlace(place) {
+  addLog(`Scraping em ${place.name} (${place.website})...`, 'info');
   try {
     const response = await fetch('/api/scrape-emails', {
       method: 'POST',
@@ -216,7 +302,28 @@ async function processPlace(place) {
       const idx = state.places.findIndex(p => p.place_id === place.place_id);
       if (idx !== -1) {
         state.places[idx].emails = data.emails || [];
-        state.places[idx].status = data.emails.length > 0 ? 'completed' : 'no-emails';
+        state.places[idx].socials = data.socials || { instagram: null, facebook: null, linkedin: null, whatsapp: null };
+        
+        if (data.error) {
+          state.places[idx].status = 'error';
+          state.places[idx].scrapeError = data.error;
+          addLog(`Aviso em ${place.name}: ${data.error}`, 'warn');
+        } else {
+          state.places[idx].status = data.emails.length > 0 ? 'completed' : 'no-emails';
+          
+          let logMsg = `Finalizado ${place.name}. `;
+          if (data.emails.length > 0) {
+            logMsg += `E-mails: [${data.emails.join(', ')}]. `;
+          } else {
+            logMsg += `Nenhum e-mail. `;
+          }
+
+          const foundSocials = Object.entries(state.places[idx].socials).filter(([_, v]) => v).map(([k, _]) => k);
+          if (foundSocials.length > 0) {
+            logMsg += `Sociais: [${foundSocials.join(', ')}].`;
+          }
+          addLog(logMsg, data.emails.length > 0 ? 'success' : 'info');
+        }
       }
     } else {
       throw new Error(data.error || 'Erro ao extrair e-mails');
@@ -226,6 +333,8 @@ async function processPlace(place) {
     const idx = state.places.findIndex(p => p.place_id === place.place_id);
     if (idx !== -1) {
       state.places[idx].status = 'error';
+      state.places[idx].scrapeError = error.message;
+      addLog(`Erro em ${place.name}: ${error.message}`, 'error');
     }
   }
 
@@ -265,6 +374,25 @@ function renderTable() {
     return true;
   });
 
+  if (state.sortKey) {
+    filteredPlaces.sort((a, b) => {
+      let valA = a[state.sortKey];
+      let valB = b[state.sortKey];
+      
+      if (state.sortKey === 'rating') {
+        const numA = valA === 'N/A' ? -1 : parseFloat(valA);
+        const numB = valB === 'N/A' ? -1 : parseFloat(valB);
+        return state.sortOrder === 'asc' ? numA - numB : numB - numA;
+      }
+      
+      valA = String(valA).toLowerCase();
+      valB = String(valB).toLowerCase();
+      if (valA < valB) return state.sortOrder === 'asc' ? -1 : 1;
+      if (valA > valB) return state.sortOrder === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }
+
   if (filteredPlaces.length === 0) {
     let emptyMsg = 'Nenhum dado carregado. Preencha as configurações e clique em "Iniciar Busca".';
     if (state.places.length > 0) {
@@ -273,7 +401,7 @@ function renderTable() {
     
     resultsBody.innerHTML = `
       <tr class="empty-row">
-        <td colspan="6">
+        <td colspan="7">
           <div class="empty-state">
             <i data-lucide="database"></i>
             <p>${emptyMsg}</p>
@@ -323,6 +451,8 @@ function renderTable() {
     const emailsCell = document.createElement('td');
     if (place.status === 'searching') {
       emailsCell.innerHTML = `<span class="status-badge searching">Buscando...</span>`;
+    } else if (place.status === 'error') {
+      emailsCell.innerHTML = `<span class="status-badge error-badge" title="${place.scrapeError || ''}">Erro no Rastreamento</span>`;
     } else if (place.emails && place.emails.length > 0) {
       const emailListHtml = place.emails.map(email => `
         <div class="email-badge">
@@ -339,6 +469,34 @@ function renderTable() {
       emailsCell.innerHTML = `<span class="text-muted">-</span>`;
     }
     tr.appendChild(emailsCell);
+
+    const socialsCell = document.createElement('td');
+    if (place.status === 'searching') {
+      socialsCell.innerHTML = `<span class="status-badge searching">Buscando...</span>`;
+    } else if (place.socials) {
+      const linksHtml = [];
+      if (place.socials.instagram) {
+        linksHtml.push(`<a href="${place.socials.instagram}" target="_blank" class="social-btn instagram" title="Instagram"><i data-lucide="instagram"></i></a>`);
+      }
+      if (place.socials.facebook) {
+        linksHtml.push(`<a href="${place.socials.facebook}" target="_blank" class="social-btn facebook" title="Facebook"><i data-lucide="facebook"></i></a>`);
+      }
+      if (place.socials.linkedin) {
+        linksHtml.push(`<a href="${place.socials.linkedin}" target="_blank" class="social-btn linkedin" title="LinkedIn"><i data-lucide="linkedin"></i></a>`);
+      }
+      if (place.socials.whatsapp) {
+        linksHtml.push(`<a href="${place.socials.whatsapp}" target="_blank" class="social-btn whatsapp" title="Falar no WhatsApp"><i data-lucide="message-square"></i></a>`);
+      }
+
+      if (linksHtml.length > 0) {
+        socialsCell.innerHTML = `<div class="social-links-container">${linksHtml.join('')}</div>`;
+      } else {
+        socialsCell.innerHTML = `<span class="text-muted">-</span>`;
+      }
+    } else {
+      socialsCell.innerHTML = `<span class="text-muted">-</span>`;
+    }
+    tr.appendChild(socialsCell);
 
     const ratingCell = document.createElement('td');
     ratingCell.innerHTML = `
@@ -387,12 +545,16 @@ function renderTable() {
 function exportToCSV() {
   if (state.places.length === 0) return;
 
-  const headers = ['Nome', 'Telefone', 'Website', 'E-mails', 'Nota', 'Endereço', 'Google Maps'];
+  const headers = ['Nome', 'Telefone', 'Website', 'E-mails', 'Instagram', 'Facebook', 'LinkedIn', 'WhatsApp', 'Nota', 'Endereço', 'Google Maps'];
   const rows = state.places.map(p => [
     p.name.replace(/"/g, '""'),
     (p.phone || 'N/A').replace(/"/g, '""'),
     (p.website || 'N/A').replace(/"/g, '""'),
     (p.emails ? p.emails.join('; ') : '').replace(/"/g, '""'),
+    (p.socials?.instagram || '').replace(/"/g, '""'),
+    (p.socials?.facebook || '').replace(/"/g, '""'),
+    (p.socials?.linkedin || '').replace(/"/g, '""'),
+    (p.socials?.whatsapp || '').replace(/"/g, '""'),
     p.rating,
     p.formatted_address.replace(/"/g, '""'),
     p.maps_url
@@ -415,7 +577,6 @@ function exportToCSV() {
   showToast('Planilha CSV exportada com sucesso!', 'download');
 }
 
-// JSON export
 function exportToJSON() {
   if (state.places.length === 0) return;
 

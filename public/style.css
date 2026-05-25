@@ -743,3 +743,209 @@ tr:last-child td {
   from { transform: translateY(100px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
+
+/* SERVER API KEY BADGE */
+.server-key-badge {
+  background: var(--color-lime);
+  border: 1.5px solid var(--card-border);
+  color: var(--color-black);
+  font-size: 0.65rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  text-transform: uppercase;
+}
+
+/* TERMINAL CARD & CONSOLE LOGS */
+.terminal-card {
+  padding: 0 !important;
+  overflow: hidden;
+  background: var(--color-black);
+  border: 2px solid var(--card-border);
+  box-shadow: var(--shadow-flat);
+}
+
+.terminal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background: var(--bg-secondary);
+  border-bottom: 2px solid var(--card-border);
+}
+
+.terminal-buttons {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.term-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--card-border);
+  display: inline-block;
+}
+
+.term-dot.red { background-color: #ff3b30; }
+.term-dot.yellow { background-color: var(--color-orange); }
+.term-dot.green { background-color: var(--color-lime); }
+
+.terminal-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--color-black);
+  letter-spacing: 0.5px;
+}
+
+.terminal-clear-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  transition: var(--transition-fast);
+}
+
+.terminal-clear-btn:hover {
+  color: var(--color-pink);
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.terminal-clear-btn i {
+  width: 14px;
+  height: 14px;
+}
+
+.terminal-body {
+  background-color: #0c0c0c;
+  color: #a3e635; /* lime-400 */
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.75rem;
+  padding: 1rem;
+  height: 160px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: left;
+}
+
+.log-line {
+  line-height: 1.4;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.log-line .log-time {
+  color: var(--text-muted);
+  margin-right: 0.5rem;
+}
+
+.log-line.success {
+  color: #a3e635;
+}
+
+.log-line.info {
+  color: #38bdf8; /* sky-400 */
+}
+
+.log-line.error {
+  color: #f43f5e; /* rose-500 */
+}
+
+.log-line.warn {
+  color: #fb923c; /* orange-400 */
+}
+
+/* SOCIAL MEDIA BUTTONS */
+.social-links-container {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--card-border);
+  background: #ffffff;
+  color: var(--color-black);
+  text-decoration: none;
+  transition: var(--transition-fast);
+}
+
+.social-btn:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 1.5px 1.5px 0px var(--card-border);
+}
+
+.social-btn.instagram:hover {
+  background: var(--color-pink);
+  color: var(--color-black);
+}
+
+.social-btn.facebook:hover {
+  background: var(--color-blue);
+  color: #ffffff;
+}
+
+.social-btn.linkedin:hover {
+  background: #0077b5;
+  color: #ffffff;
+}
+
+.social-btn.whatsapp:hover {
+  background: var(--color-lime);
+  color: var(--color-black);
+}
+
+.social-btn i {
+  width: 13px;
+  height: 13px;
+}
+
+/* SORTABLE HEADERS */
+.sortable-header {
+  cursor: pointer;
+  position: relative;
+  transition: background-color var(--transition-fast);
+  user-select: none;
+}
+
+.sortable-header:hover {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+.sortable-header i {
+  width: 12px;
+  height: 12px;
+  margin-left: 0.25rem;
+  vertical-align: middle;
+  color: var(--text-muted);
+}
+
+.sortable-header.asc i, .sortable-header.desc i {
+  color: var(--color-blue);
+}
+
+/* BADGES DE ERRO DE SCRAPE */
+.status-badge.error-badge {
+  background: #ffe4e6;
+  color: #e11d48;
+  border-color: #fda4af;
+  font-size: 0.65rem;
+}

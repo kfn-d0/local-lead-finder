@@ -34,7 +34,10 @@
         
         <form id="search-form">
           <div class="input-group">
-            <label for="api-key">Chave de API do Google Maps</label>
+            <label for="api-key" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+              <span>Chave de API do Google Maps</span>
+              <span id="server-key-badge" class="server-key-badge hidden"><i data-lucide="server"></i> No Servidor</span>
+            </label>
             <div class="input-wrapper">
               <i data-lucide="key"></i>
               <input type="password" id="api-key" placeholder="Insira sua API Key AIzaSy..." required>
@@ -105,6 +108,23 @@
           </div>
         </div>
 
+        <div id="terminal-card" class="card terminal-card hidden">
+          <div class="terminal-header">
+            <div class="terminal-buttons">
+              <span class="term-dot red"></span>
+              <span class="term-dot yellow"></span>
+              <span class="term-dot green"></span>
+            </div>
+            <span class="terminal-title">Console de Atividades do Scraper</span>
+            <button type="button" id="clear-terminal" class="terminal-clear-btn" title="Limpar Console">
+              <i data-lucide="trash-2"></i>
+            </button>
+          </div>
+          <div id="terminal-body" class="terminal-body">
+            <!-- Logs do scraper em tempo real -->
+          </div>
+        </div>
+
         <div class="results-card card">
           <div class="table-controls">
             <div class="filters">
@@ -127,17 +147,18 @@
             <table id="results-table">
               <thead>
                 <tr>
-                  <th>Nome</th>
+                  <th class="sortable-header" data-sort="name">Nome <i data-lucide="arrow-up-down"></i></th>
                   <th>Telefone</th>
                   <th>Website</th>
                   <th>E-mails Encontrados</th>
-                  <th>Avaliação</th>
+                  <th>Redes Sociais</th>
+                  <th class="sortable-header" data-sort="rating">Avaliação <i data-lucide="arrow-up-down"></i></th>
                   <th>Ações</th>
                 </tr>
               </thead>
               <tbody id="results-body">
                 <tr class="empty-row">
-                  <td colspan="6">
+                  <td colspan="7">
                     <div class="empty-state">
                       <i data-lucide="database"></i>
                       <p>Nenhum dado carregado. Preencha as configurações e clique em "Iniciar Busca".</p>
